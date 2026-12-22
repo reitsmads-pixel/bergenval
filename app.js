@@ -12,6 +12,11 @@
 const CLOUDINARY_CLOUD_NAME = 'doel49cml';
 const CLOUDINARY_UPLOAD_PRESET = 'gmmjpmui';
 
+// Password for the writer's page (skrywer.html), stored as its SHA-256 hash.
+// To change it, run this in a terminal and paste the result here:
+//   printf 'new-password' | sha256sum
+const WRITER_PASSWORD_SHA256 = '6e8560bef73ddb02e953e7ec04bd6454dc9c5ff04783d351375ca5859813c562';
+
 // Firestore collections (kept separate from the old wedding data)
 const MEMORIES_COLLECTION = 'bergenval_herinneringe';
 const PHOTOS_COLLECTION = 'bergenval_fotos';
@@ -701,9 +706,8 @@ function initPhotoGallery() {
 }
 
 // ================================
-// Writer's page: everything the family has sent in.
-// Only a signed-in writer can read the answers; that is enforced by the
-// Firestore rules (see README), not by this page.
+// Writer's page: everything the family has sent in, behind a password.
+// The password only hides this page; it does not protect the data itself.
 // ================================
 
 function initWriterPage() {
@@ -717,26 +721,12 @@ function initWriterPage() {
     const loginPanel = document.getElementById('login-panel');
     const loginForm = document.getElementById('login-form');
     const loginError = document.getElementById('login-error');
-    const loginBtn = document.getElementById('login-btn');
-    const emailInput = document.getElementById('login-email');
     const passwordInput = document.getElementById('login-password');
     const contentEl = document.getElementById('writer-content');
     const accessHelp = document.getElementById('writer-access-help');
 
     let entries = [];
     let view = 'persoon';
-    let currentUser = null;
-
-    function authMessage(error) {
-        switch (error && error.code) {
-            case 'auth/invalid-email': return 'Dit lyk nie na ’n geldige e-posadres nie.';
-            case 'auth/missing-password': return 'Tik asseblief jou wagwoord in.';
-            case 'auth/too-many-requests': return 'Te veel pogings. Wag ’n rukkie en probeer weer.';
-            case 'auth/network-request-failed': return 'Geen verbinding nie. Probeer asseblief weer.';
-            case 'auth/operation-not-allowed': return 'E-pos-aantekening is nog nie in Firebase aangeskakel nie.';
-            default: return 'Die e-posadres of wagwoord is verkeerd.';
-        }
-    }
 
     function allQuestions() {
         const list = [];
@@ -866,11 +856,9 @@ function initWriterPage() {
             entries = [];
             render();
             if (error.code === 'permission-denied') {
-                // Signed in, but the Firestore rules don't name this account as the writer
-                loadingEl.textContent = 'Jy is ingeteken, maar hierdie rekening mag nog nie die antwoorde lees nie.';
-                accessHelp.innerHTML = `Die Firestore-reëls moet hierdie rekening as die skrywer toelaat.
-                    Jou gebruikers-ID (UID) is: <code>${escapeHtml(currentUser ? currentUser.uid : '')}</code>
-                    Sit dit in die reël vir <strong>${MEMORIES_COLLECTION}</strong> soos in die README beskryf, en druk dan Herlaai.`;
+                loadingEl.textContent = 'Die databasis laat nog nie toe dat die antwoorde gelees word nie.';
+                accessHelp.innerHTML = `Die Firestore-reëls moet <strong>${MEMORIES_COLLECTION}</strong> en
+                    <strong>${PHOTOS_COLLECTION}</strong> toelaat, soos in die README beskryf. Druk daarna Herlaai.`;
                 accessHelp.style.display = 'block';
             } else {
                 loadingEl.textContent = 'Kon nie die herinneringe laai nie.';
@@ -898,65 +886,63 @@ function initWriterPage() {
 
     document.getElementById('refresh-btn').addEventListener('click', load);
 
-    // ---- Sign-in ----
-    const db = getDb();
-    if (!db || !firebase.auth) {
-        introEl.textContent = 'Kon nie aan die databasis koppel nie. Probeer asseblief later weer.';
-        return;
-    }
-    const auth = firebase.auth();
+    // ---- Password ----
+    const UNLOCK_KEY = 'bergenval_skrywer_oop';
 
-    auth.onAuthStateChanged(user => {
-        currentUser = user;
-        if (user) {
-            loginPanel.style.display = 'none';
-            contentEl.style.display = 'block';
-            introEl.textContent = `Alles wat die familie tot dusver ingestuur het. Ingeteken as ${user.email || 'skrywer'}.`;
-            load();
-        } else {
-            entries = [];
-            entriesEl.innerHTML = '';
-            photoGrid.innerHTML = '';
-            contentEl.style.display = 'none';
-            loginPanel.style.display = 'block';
-            introEl.textContent = 'Teken in om die familie se antwoorde te sien.';
+    function showContent() {
+        loginPanel.style.display = 'none';
+        contentEl.style.display = 'block';
+        introEl.textContent = 'Alles wat die familie tot dusver ingestuur het.';
+        if (!getDb()) {
+            loadingEl.textContent = 'Kon nie aan die databasis koppel nie. Probeer asseblief later weer.';
+            photoMessage.textContent = '';
+            return;
         }
-    });
+        load();
+    }
+
+    function showLogin() {
+        entries = [];
+        entriesEl.innerHTML = '';
+        photoGrid.innerHTML = '';
+        contentEl.style.display = 'none';
+        loginPanel.style.display = 'block';
+        introEl.textContent = 'Tik die wagwoord in om die familie se antwoorde te sien.';
+        passwordInput.focus();
+    }
+
+    async function sha256Hex(text) {
+        const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(bytes)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
 
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         loginError.textContent = '';
-        loginBtn.disabled = true;
+        let ok = false;
         try {
-            await auth.signInWithEmailAndPassword(emailInput.value.trim(), passwordInput.value);
-            passwordInput.value = '';
-        } catch (error) {
-            loginError.textContent = authMessage(error);
-        } finally {
-            loginBtn.disabled = false;
+            ok = (await sha256Hex(passwordInput.value.trim())) === WRITER_PASSWORD_SHA256;
+        } catch (err) {
+            console.error('Could not check the password:', err);
         }
-    });
-
-    document.getElementById('reset-password-btn').addEventListener('click', async () => {
-        const email = emailInput.value.trim();
-        if (!email) {
-            loginError.textContent = 'Tik eers jou e-posadres in, en druk dan weer hier.';
-            emailInput.focus();
+        passwordInput.value = '';
+        if (!ok) {
+            loginError.textContent = 'Verkeerde wagwoord. Probeer weer.';
+            passwordInput.focus();
             return;
         }
-        try {
-            await auth.sendPasswordResetEmail(email);
-        } catch (error) {
-            if (error.code === 'auth/invalid-email' || error.code === 'auth/network-request-failed') {
-                loginError.textContent = authMessage(error);
-                return;
-            }
-        }
-        // Same message whether or not the address has an account
-        loginError.textContent = 'As daar ’n rekening vir hierdie adres is, is ’n e-pos gestuur om die wagwoord te verander.';
+        try { sessionStorage.setItem(UNLOCK_KEY, '1'); } catch (err) { /* ignore */ }
+        showContent();
     });
 
-    document.getElementById('logout-btn').addEventListener('click', () => auth.signOut());
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        try { sessionStorage.removeItem(UNLOCK_KEY); } catch (err) { /* ignore */ }
+        showLogin();
+    });
+
+    let unlocked = false;
+    try { unlocked = sessionStorage.getItem(UNLOCK_KEY) === '1'; } catch (err) { /* ignore */ }
+    if (unlocked) showContent(); else showLogin();
 }
 
 // ================================

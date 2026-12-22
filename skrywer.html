@@ -25,22 +25,17 @@
     <div id="writer-page">
         <header class="page-header">
             <h1>Vir die skrywer</h1>
-            <p id="writer-intro">Teken in om die familie se antwoorde te sien.</p>
+            <p id="writer-intro">Tik die wagwoord in om die familie se antwoorde te sien.</p>
         </header>
 
         <div class="container" id="login-panel" style="display: none;">
             <form id="login-form" class="card login-card" novalidate>
                 <div class="field">
-                    <label for="login-email">E-posadres</label>
-                    <input type="email" id="login-email" autocomplete="username" required>
-                </div>
-                <div class="field">
                     <label for="login-password">Wagwoord</label>
-                    <input type="password" id="login-password" autocomplete="current-password" required>
+                    <input type="password" id="login-password" inputmode="numeric" autocomplete="current-password" required>
                 </div>
                 <p class="error-message" id="login-error" role="alert"></p>
-                <p class="center mt"><button type="submit" class="btn" id="login-btn">Teken in</button></p>
-                <p class="center"><button type="button" class="link-btn" id="reset-password-btn">Wagwoord vergeet?</button></p>
+                <p class="center mt"><button type="submit" class="btn" id="login-btn">Maak oop</button></p>
             </form>
         </div>
 
@@ -59,7 +54,7 @@
                     </div>
                     <button type="button" class="btn small secondary" id="download-btn">Laai af as teks</button>
                     <button type="button" class="btn small secondary" id="refresh-btn">Herlaai</button>
-                    <button type="button" class="btn small secondary" id="logout-btn">Teken uit</button>
+                    <button type="button" class="btn small secondary" id="logout-btn">Sluit</button>
                 </div>
             </div>
 
@@ -93,7 +88,6 @@
 
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
