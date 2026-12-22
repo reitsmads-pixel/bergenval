@@ -232,12 +232,25 @@ function initPinLock() {
 // Lightbox
 // ================================
 
-function openLightbox(src, caption) {
+// The photos the lightbox can step through, and which one is showing
+let lightboxItems = [];
+let lightboxIndex = 0;
+
+function showLightboxItem(index) {
+    const lightbox = document.getElementById('lightbox');
+    if (!lightbox || lightboxItems.length === 0) return;
+    lightboxIndex = (index + lightboxItems.length) % lightboxItems.length;
+    const item = lightboxItems[lightboxIndex];
+    lightbox.querySelector('img').src = item.src;
+    lightbox.querySelector('.lightbox-caption').textContent = item.caption || '';
+    lightbox.querySelectorAll('.lightbox-nav').forEach(btn => { btn.hidden = lightboxItems.length < 2; });
+}
+
+function openLightbox(items, index) {
     const lightbox = document.getElementById('lightbox');
     if (!lightbox) return;
-    lightbox.querySelector('img').src = src;
-    const cap = lightbox.querySelector('.lightbox-caption');
-    if (cap) cap.textContent = caption || '';
+    lightboxItems = items;
+    showLightboxItem(index);
     lightbox.classList.add('active');
     document.body.style.overflow = 'hidden';
 }
@@ -252,9 +265,14 @@ function initLightbox() {
     }
 
     lightbox.querySelector('.lightbox-close').addEventListener('click', close);
+    lightbox.querySelector('.prev').addEventListener('click', () => showLightboxItem(lightboxIndex - 1));
+    lightbox.querySelector('.next').addEventListener('click', () => showLightboxItem(lightboxIndex + 1));
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) close(); });
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && lightbox.classList.contains('active')) close();
+        if (!lightbox.classList.contains('active')) return;
+        if (e.key === 'Escape') close();
+        if (e.key === 'ArrowLeft') showLightboxItem(lightboxIndex - 1);
+        if (e.key === 'ArrowRight') showLightboxItem(lightboxIndex + 1);
     });
 }
 
@@ -643,7 +661,7 @@ function initPhotoUpload() {
             uploadedGallery.appendChild(img);
         });
         successNote.textContent = unrecorded > 0
-            ? 'Jou foto’s is veilig opgelaai, maar sal dalk nie dadelik in die galery hieronder wys nie.'
+            ? 'Jou foto’s is veilig opgelaai, maar sal dalk nie dadelik in die album wys nie.'
             : '';
         form.style.display = 'none';
         successMessage.style.display = 'block';
@@ -663,7 +681,7 @@ function initPhotoUpload() {
 }
 
 // ================================
-// Shared photo gallery
+// The album: every photo the family has shared
 // ================================
 
 async function fetchPhotos(db) {
@@ -683,6 +701,7 @@ async function fetchPhotos(db) {
 
 function renderPhotoGrid(grid, photos) {
     grid.innerHTML = '';
+    const slides = []; // the images (not videos) the lightbox steps through
     photos.forEach(data => {
         const isVideo = data.resourceType === 'video';
         const thumbUrl = isVideo
@@ -707,7 +726,9 @@ function renderPhotoGrid(grid, photos) {
             </figcaption>` : ''}
         `;
         if (!isVideo) {
-            item.querySelector('img').addEventListener('click', () => openLightbox(fullUrl, caption));
+            const slideIndex = slides.length;
+            slides.push({ src: fullUrl, caption: [caption, by].filter(Boolean).join(' – ') });
+            item.querySelector('img').addEventListener('click', () => openLightbox(slides, slideIndex));
         }
         grid.appendChild(item);
     });
@@ -747,7 +768,9 @@ function initPhotoGallery() {
 }
 
 // ================================
-// Writer's page: everything the family has sent in
+// Writer's page: everything the family has sent in.
+// Only a signed-in writer can read the answers; that is enforced by the
+// Firestore rules (see README), not by this page.
 // ================================
 
 function initWriterPage() {
@@ -757,8 +780,30 @@ function initWriterPage() {
     const photoMessage = document.getElementById('writer-photos-message');
     const viewButtons = document.querySelectorAll('[data-view]');
 
+    const introEl = document.getElementById('writer-intro');
+    const loginPanel = document.getElementById('login-panel');
+    const loginForm = document.getElementById('login-form');
+    const loginError = document.getElementById('login-error');
+    const loginBtn = document.getElementById('login-btn');
+    const emailInput = document.getElementById('login-email');
+    const passwordInput = document.getElementById('login-password');
+    const contentEl = document.getElementById('writer-content');
+    const accessHelp = document.getElementById('writer-access-help');
+
     let entries = [];
     let view = 'persoon';
+    let currentUser = null;
+
+    function authMessage(error) {
+        switch (error && error.code) {
+            case 'auth/invalid-email': return 'Dit lyk nie na ’n geldige e-posadres nie.';
+            case 'auth/missing-password': return 'Tik asseblief jou wagwoord in.';
+            case 'auth/too-many-requests': return 'Te veel pogings. Wag ’n rukkie en probeer weer.';
+            case 'auth/network-request-failed': return 'Geen verbinding nie. Probeer asseblief weer.';
+            case 'auth/operation-not-allowed': return 'E-pos-aantekening is nog nie in Firebase aangeskakel nie.';
+            default: return 'Die e-posadres of wagwoord is verkeerd.';
+        }
+    }
 
     function allQuestions() {
         const list = [];
@@ -864,12 +909,7 @@ function initWriterPage() {
 
     async function load() {
         const db = getDb();
-        if (!db) {
-            loadingEl.textContent = 'Kon nie aan die databasis koppel nie.';
-            photoMessage.textContent = '';
-            return;
-        }
-
+        accessHelp.style.display = 'none';
         loadingEl.style.display = 'block';
         loadingEl.textContent = 'Laai herinneringe…';
         try {
@@ -890,9 +930,18 @@ function initWriterPage() {
             render();
         } catch (error) {
             console.error('Error loading memories:', error);
-            loadingEl.textContent = error.code === 'permission-denied'
-                ? 'Die databasis laat nie toe dat die herinneringe gelees word nie. Kyk na die Firestore-reëls.'
-                : 'Kon nie die herinneringe laai nie.';
+            entries = [];
+            render();
+            if (error.code === 'permission-denied') {
+                // Signed in, but the Firestore rules don't name this account as the writer
+                loadingEl.textContent = 'Jy is ingeteken, maar hierdie rekening mag nog nie die antwoorde lees nie.';
+                accessHelp.innerHTML = `Die Firestore-reëls moet hierdie rekening as die skrywer toelaat.
+                    Jou gebruikers-ID (UID) is: <code>${escapeHtml(currentUser ? currentUser.uid : '')}</code>
+                    Sit dit in die reël vir <strong>${MEMORIES_COLLECTION}</strong> soos in die README beskryf, en druk dan Herlaai.`;
+                accessHelp.style.display = 'block';
+            } else {
+                loadingEl.textContent = 'Kon nie die herinneringe laai nie.';
+            }
         }
 
         photoMessage.style.display = 'block';
@@ -915,7 +964,66 @@ function initWriterPage() {
     }
 
     document.getElementById('refresh-btn').addEventListener('click', load);
-    load();
+
+    // ---- Sign-in ----
+    const db = getDb();
+    if (!db || !firebase.auth) {
+        introEl.textContent = 'Kon nie aan die databasis koppel nie. Probeer asseblief later weer.';
+        return;
+    }
+    const auth = firebase.auth();
+
+    auth.onAuthStateChanged(user => {
+        currentUser = user;
+        if (user) {
+            loginPanel.style.display = 'none';
+            contentEl.style.display = 'block';
+            introEl.textContent = `Alles wat die familie tot dusver ingestuur het. Ingeteken as ${user.email || 'skrywer'}.`;
+            load();
+        } else {
+            entries = [];
+            entriesEl.innerHTML = '';
+            photoGrid.innerHTML = '';
+            contentEl.style.display = 'none';
+            loginPanel.style.display = 'block';
+            introEl.textContent = 'Teken in om die familie se antwoorde te sien.';
+        }
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        loginError.textContent = '';
+        loginBtn.disabled = true;
+        try {
+            await auth.signInWithEmailAndPassword(emailInput.value.trim(), passwordInput.value);
+            passwordInput.value = '';
+        } catch (error) {
+            loginError.textContent = authMessage(error);
+        } finally {
+            loginBtn.disabled = false;
+        }
+    });
+
+    document.getElementById('reset-password-btn').addEventListener('click', async () => {
+        const email = emailInput.value.trim();
+        if (!email) {
+            loginError.textContent = 'Tik eers jou e-posadres in, en druk dan weer hier.';
+            emailInput.focus();
+            return;
+        }
+        try {
+            await auth.sendPasswordResetEmail(email);
+        } catch (error) {
+            if (error.code === 'auth/invalid-email' || error.code === 'auth/network-request-failed') {
+                loginError.textContent = authMessage(error);
+                return;
+            }
+        }
+        // Same message whether or not the address has an account
+        loginError.textContent = 'As daar ’n rekening vir hierdie adres is, is ’n e-pos gestuur om die wagwoord te verander.';
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => auth.signOut());
 }
 
 // ================================

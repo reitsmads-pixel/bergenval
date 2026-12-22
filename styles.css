@@ -372,6 +372,8 @@ a { color: var(--forest); }
 }
 
 .field input[type="text"],
+.field input[type="email"],
+.field input[type="password"],
 .field textarea {
     width: 100%;
     padding: 12px 14px;
@@ -653,7 +655,40 @@ a { color: var(--forest); }
     cursor: pointer;
 }
 
+.lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 64px;
+    background: rgba(0, 0, 0, 0.35);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 2.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.lightbox-nav.prev { left: 8px; }
+.lightbox-nav.next { right: 8px; }
+.lightbox-nav[hidden] { display: none; }
+
 /* ---------- Writer's page ---------- */
+
+.login-card { max-width: 420px; margin-left: auto; margin-right: auto; }
+
+.notice code {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 8px 0;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
 
 .stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 26px; }
 

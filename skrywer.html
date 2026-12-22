@@ -11,26 +11,13 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- PIN lock screen -->
-    <div class="lock-screen" id="lock-screen">
-        <div class="lock-logo">Bergenval</div>
-        <p class="lock-subtitle">Tik die PIN in</p>
-        <div class="pin-inputs">
-            <input type="tel" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="PIN syfer 1">
-            <input type="tel" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="PIN syfer 2">
-            <input type="tel" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="PIN syfer 3">
-            <input type="tel" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="PIN syfer 4">
-        </div>
-        <p class="pin-error" id="pin-error"></p>
-        <p class="pin-hint">Net vir die familie – die PIN is saam met die skakel gestuur.</p>
-    </div>
-
     <nav class="nav">
         <div class="nav-container">
             <a href="index.html" class="nav-logo">Bergenval</a>
             <ul class="nav-menu">
                 <li><a href="herinneringe.html">Vrae</a></li>
                 <li><a href="fotos.html">Foto’s</a></li>
+                <li><a href="album.html">Album</a></li>
             </ul>
         </div>
     </nav>
@@ -38,43 +25,65 @@
     <div id="writer-page">
         <header class="page-header">
             <h1>Vir die skrywer</h1>
-            <p>Alles wat die familie tot dusver ingestuur het.</p>
+            <p id="writer-intro">Teken in om die familie se antwoorde te sien.</p>
         </header>
 
-        <div class="container wide">
-            <div class="stats">
-                <div class="stat-card"><div class="stat-number" id="stat-people">–</div><div class="stat-label">Mense</div></div>
-                <div class="stat-card"><div class="stat-number" id="stat-answers">–</div><div class="stat-label">Antwoorde</div></div>
-                <div class="stat-card"><div class="stat-number" id="stat-photos">–</div><div class="stat-label">Foto’s</div></div>
-            </div>
-
-            <div class="toolbar">
-                <div class="toggle" role="group" aria-label="Rangskik">
-                    <button type="button" data-view="persoon" class="active">Per persoon</button>
-                    <button type="button" data-view="vraag">Per vraag</button>
+        <div class="container" id="login-panel" style="display: none;">
+            <form id="login-form" class="card login-card" novalidate>
+                <div class="field">
+                    <label for="login-email">E-posadres</label>
+                    <input type="email" id="login-email" autocomplete="username" required>
                 </div>
-                <button type="button" class="btn small secondary" id="download-btn">Laai af as teks</button>
-                <button type="button" class="btn small secondary" id="refresh-btn">Herlaai</button>
-            </div>
+                <div class="field">
+                    <label for="login-password">Wagwoord</label>
+                    <input type="password" id="login-password" autocomplete="current-password" required>
+                </div>
+                <p class="error-message" id="login-error" role="alert"></p>
+                <p class="center mt"><button type="submit" class="btn" id="login-btn">Teken in</button></p>
+                <p class="center"><button type="button" class="link-btn" id="reset-password-btn">Wagwoord vergeet?</button></p>
+            </form>
         </div>
 
-        <div class="container">
-            <p class="gallery-message" id="writer-loading">Laai herinneringe…</p>
-            <div id="writer-entries"></div>
-        </div>
-
-        <section class="section">
+        <div id="writer-content" style="display: none;">
             <div class="container wide">
-                <h2 class="section-title">Foto’s</h2>
-                <p class="gallery-message" id="writer-photos-message">Laai foto’s…</p>
-                <div class="photo-grid" id="writer-photos" style="display: none;"></div>
+                <div class="stats">
+                    <div class="stat-card"><div class="stat-number" id="stat-people">–</div><div class="stat-label">Mense</div></div>
+                    <div class="stat-card"><div class="stat-number" id="stat-answers">–</div><div class="stat-label">Antwoorde</div></div>
+                    <div class="stat-card"><div class="stat-number" id="stat-photos">–</div><div class="stat-label">Foto’s</div></div>
+                </div>
+
+                <div class="toolbar">
+                    <div class="toggle" role="group" aria-label="Rangskik">
+                        <button type="button" data-view="persoon" class="active">Per persoon</button>
+                        <button type="button" data-view="vraag">Per vraag</button>
+                    </div>
+                    <button type="button" class="btn small secondary" id="download-btn">Laai af as teks</button>
+                    <button type="button" class="btn small secondary" id="refresh-btn">Herlaai</button>
+                    <button type="button" class="btn small secondary" id="logout-btn">Teken uit</button>
+                </div>
             </div>
-        </section>
+
+            <div class="container">
+                <p class="gallery-message" id="writer-loading">Laai herinneringe…</p>
+                <div class="notice" id="writer-access-help" style="display: none;"></div>
+                <div id="writer-entries"></div>
+            </div>
+
+            <section class="section">
+                <div class="container wide">
+                    <h2 class="section-title">Foto’s</h2>
+                    <p class="gallery-message" id="writer-photos-message">Laai foto’s…</p>
+                    <div class="photo-grid" id="writer-photos" style="display: none;"></div>
+                </div>
+            </section>
+        </div>
     </div>
 
     <div class="lightbox" id="lightbox">
         <button type="button" class="lightbox-close" aria-label="Maak toe">&times;</button>
+        <button type="button" class="lightbox-nav prev" aria-label="Vorige foto">&#8249;</button>
         <img src="" alt="Vergrote foto">
+        <button type="button" class="lightbox-nav next" aria-label="Volgende foto">&#8250;</button>
         <p class="lightbox-caption"></p>
     </div>
 
@@ -85,6 +94,7 @@
 
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
