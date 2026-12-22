@@ -424,6 +424,34 @@ function initPhotoUpload() {
     let selectedFiles = [];
     let uploading = false;
 
+    const selectionNote = document.getElementById('selection-note');
+
+    function isVideo(file) {
+        return (file.type || '').startsWith('video/') || /\.(mov|mp4|m4v|avi|3gp|webm)$/i.test(file.name);
+    }
+
+    // Phones sometimes hand over photos with an empty type (e.g. HEIC), so the
+    // file extension counts too.
+    function isPhotoOrVideo(file) {
+        return (file.type || '').startsWith('image/') || isVideo(file) ||
+            /\.(jpe?g|png|gif|webp|heic|heif|bmp|tiff?)$/i.test(file.name);
+    }
+
+    function updateButton() {
+        const waiting = selectedFiles.filter(item => !item.done).length;
+        uploadBtn.disabled = uploading || waiting === 0;
+        if (uploading) {
+            uploadBtn.textContent = 'Laai op…';
+        } else if (waiting === 0) {
+            uploadBtn.textContent = 'Laai foto’s op';
+        } else {
+            uploadBtn.textContent = waiting === 1 ? 'Laai 1 lêer op' : `Laai ${waiting} lêers op`;
+        }
+    }
+
+    // The rows deliberately show an icon instead of a preview: decoding dozens
+    // of full-size photos for thumbnails can make a phone's browser run out of
+    // memory and reload the page.
     function refreshList() {
         uploadList.innerHTML = '';
         selectedFiles.forEach((item, index) => {
@@ -431,7 +459,7 @@ function initPhotoUpload() {
             row.className = 'upload-item';
             row.id = `upload-item-${index}`;
             row.innerHTML = `
-                <img class="thumb" alt="">
+                <div class="thumb" aria-hidden="true">${isVideo(item.file) ? '&#127909;' : '&#128247;'}</div>
                 <div class="meta">
                     <div class="file-name">${escapeHtml(item.file.name)}</div>
                     <div class="progress-track"><div class="progress-fill"></div></div>
@@ -439,12 +467,6 @@ function initPhotoUpload() {
                 </div>
                 <button type="button" class="remove-btn" aria-label="Verwyder">&times;</button>
             `;
-            const thumb = row.querySelector('.thumb');
-            if (item.file.type.startsWith('image/')) {
-                thumb.src = URL.createObjectURL(item.file);
-            } else {
-                thumb.style.display = 'none';
-            }
             row.querySelector('.remove-btn').addEventListener('click', () => {
                 if (uploading) return;
                 selectedFiles.splice(index, 1);
@@ -452,14 +474,25 @@ function initPhotoUpload() {
             });
             uploadList.appendChild(row);
         });
-        uploadBtn.disabled = selectedFiles.length === 0;
+        updateButton();
     }
 
     function addFiles(fileList) {
-        Array.from(fileList)
-            .filter(f => f.type.startsWith('image/') || f.type.startsWith('video/'))
-            .forEach(file => selectedFiles.push({ file }));
+        const incoming = Array.from(fileList || []);
+        const usable = incoming.filter(isPhotoOrVideo);
+        usable.forEach(file => selectedFiles.push({ file }));
         refreshList();
+
+        if (incoming.length === 0) {
+            selectionNote.textContent = 'Geen foto’s het deurgekom nie. Probeer weer, of kies minder op ’n slag.';
+        } else if (usable.length < incoming.length) {
+            selectionNote.textContent = `${incoming.length - usable.length} lêer(s) is nie ’n foto of video nie en is oorgeslaan.`;
+        } else {
+            selectionNote.textContent = usable.length === 1
+                ? '1 lêer gekies. Druk nou die knoppie hieronder om dit op te laai.'
+                : `${usable.length} lêers gekies. Druk nou die knoppie hieronder om hulle op te laai.`;
+        }
+        if (usable.length > 0) uploadBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     fileInput.addEventListener('change', () => {
@@ -485,13 +518,13 @@ function initPhotoUpload() {
 
     function setUploading(isUploading) {
         uploading = isUploading;
-        uploadBtn.disabled = isUploading;
-        uploadBtn.textContent = isUploading ? 'Laai op…' : 'Laai foto’s op';
+        updateButton();
     }
 
     function markItem(index, state, statusText) {
         const row = document.getElementById(`upload-item-${index}`);
         if (!row) return;
+        row.classList.remove('working', 'failed');
         row.classList.add(state);
         row.querySelector('.status').textContent = statusText;
     }
@@ -557,20 +590,22 @@ function initPhotoUpload() {
         const caption = captionInput.value.trim();
         setUploading(true);
 
-        const uploaded = [];
+        selectionNote.textContent = '';
         let failed = 0;
         let unrecorded = 0;
-        for (let i = 0; i < selectedFiles.length; i++) {
-            if (selectedFiles[i].done) continue; // already uploaded in an earlier attempt
+
+        async function handle(i) {
             try {
                 let file = selectedFiles[i].file;
-                if (file.size > UPLOAD_MAX_BYTES && file.type.startsWith('image/')) {
+                if (file.size > UPLOAD_MAX_BYTES && !isVideo(file)) {
                     markItem(i, 'working', 'Maak foto kleiner…');
+                } else {
+                    markItem(i, 'working', 'Laai op…');
                 }
                 file = await compressImageIfNeeded(file);
                 const result = await uploadOne(file, i);
                 selectedFiles[i].done = true;
-                uploaded.push(result);
+                selectedFiles[i].result = result;
                 markItem(i, 'done', 'Opgelaai');
                 try {
                     await recordPhoto(result, uploaderName, caption);
@@ -585,10 +620,24 @@ function initPhotoUpload() {
             }
         }
 
+        // Three uploads at a time: quicker than one by one, gentle on a phone connection.
+        // Files already uploaded in an earlier attempt are skipped.
+        const queue = selectedFiles.map((item, i) => i).filter(i => !selectedFiles[i].done);
+        async function worker() {
+            while (queue.length > 0) await handle(queue.shift());
+        }
+        await Promise.all([worker(), worker(), worker()]);
+
         setUploading(false);
 
         // Leave the list in place if anything failed, so it can be retried
-        if (failed > 0 || uploaded.length === 0) return;
+        if (failed > 0) {
+            selectionNote.textContent = `${failed} lêer(s) het nie opgelaai nie. Druk die knoppie om weer te probeer.`;
+            return;
+        }
+        // Everything that has gone up, including files from an earlier attempt
+        const uploaded = selectedFiles.filter(item => item.done).map(item => item.result);
+        if (uploaded.length === 0) return;
 
         uploadedGallery.innerHTML = '';
         uploaded.forEach(result => {
@@ -611,6 +660,7 @@ function initPhotoUpload() {
     uploadMoreBtn.addEventListener('click', () => {
         selectedFiles = [];
         captionInput.value = '';
+        selectionNote.textContent = '';
         refreshList();
         successMessage.style.display = 'none';
         form.style.display = 'block';
