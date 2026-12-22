@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Album – Bergenval</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Bergenval</a>
+            <ul class="nav-menu">
+                <li><a href="herinneringe.html">Vrae</a></li>
+                <li><a href="fotos.html">Foto’s</a></li>
+                <li><a href="album.html" class="active">Album</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <h1>Die album</h1>
+        <p>Al die foto’s en video’s wat die familie gedeel het. Tik op ’n foto om dit groter te sien, of laai dit af met die &#8681;-knoppie.</p>
+        <p class="mt"><a href="fotos.html" class="btn small">Voeg jou foto’s by</a></p>
+    </header>
+
+    <div class="container wide">
+        <p class="gallery-message" id="gallery-message">Laai foto’s…</p>
+        <div class="photo-grid" id="photo-grid" style="display: none;"></div>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <button type="button" class="lightbox-close" aria-label="Maak toe">&times;</button>
+        <button type="button" class="lightbox-nav prev" aria-label="Vorige foto">&#8249;</button>
+        <img src="" alt="Vergrote foto">
+        <button type="button" class="lightbox-nav next" aria-label="Volgende foto">&#8250;</button>
+        <p class="lightbox-caption"></p>
+    </div>
+
+    <footer class="footer">
+        <p class="footer-name">Bergenval</p>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

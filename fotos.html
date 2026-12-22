@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Foto’s – Bergenval</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Bergenval</a>
+            <ul class="nav-menu">
+                <li><a href="herinneringe.html">Vrae</a></li>
+                <li><a href="fotos.html" class="active">Foto’s</a></li>
+                <li><a href="album.html">Album</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <h1>Deel jou foto’s</h1>
+        <p>Ou foto’s, nuwe foto’s en video’s van Bergenval. Het jy net ’n afdruk? Neem ’n foto daarvan met jou foon en laai dit op.</p>
+    </header>
+
+    <div class="container">
+        <form id="photo-upload-form" class="card">
+            <div class="field">
+                <label for="uploader-name">Jou naam</label>
+                <input type="text" id="uploader-name" autocomplete="name" placeholder="Sodat ons weet wie se foto’s dit is">
+            </div>
+
+            <div class="field">
+                <label class="upload-dropzone" id="dropzone" for="photo-input">
+                    <span class="upload-icon" aria-hidden="true">&#128247;</span>
+                    <span class="upload-main">Kies foto’s en video’s</span>
+                    <span class="upload-sub">of sleep hulle hierheen &middot; jy kan baie op een slag kies</span>
+                </label>
+                <input type="file" id="photo-input" accept="image/*,video/*" multiple style="display: none;">
+                <div class="upload-list" id="upload-list"></div>
+            </div>
+
+            <div class="field">
+                <label for="photo-caption">Vertel ons van die foto’s</label>
+                <p class="hint">Wie is op die foto, waar is dit, en omtrent wanneer? Dit geld vir al die foto’s wat jy nou oplaai, so laai foto’s van verskillende geleenthede liewer apart op.</p>
+                <textarea id="photo-caption" placeholder="Bv. Kersfees 1998 by die boma – Oupa Cor, Ouma en al die kleinkinders"></textarea>
+            </div>
+
+            <p class="center mt"><button type="submit" class="btn" id="upload-btn" disabled>Laai foto’s op</button></p>
+        </form>
+
+        <div id="upload-success" class="card success-panel" style="display: none;">
+            <svg class="checkmark" viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+            </svg>
+            <h2>Baie dankie!</h2>
+            <p>Jou foto’s is opgelaai.</p>
+            <p id="upload-success-note"></p>
+            <div class="uploaded-gallery" id="uploaded-gallery"></div>
+            <div class="success-actions">
+                <button type="button" class="btn" id="upload-more-btn">Laai nog op</button>
+            </div>
+        </div>
+    </div>
+
+    <p class="center mt"><a href="album.html" class="btn secondary">Kyk na die album</a></p>
+
+    <footer class="footer">
+        <p class="footer-name">Bergenval</p>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

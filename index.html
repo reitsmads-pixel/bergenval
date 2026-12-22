@@ -1,174 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="af">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Vian & Stefan - Wedding</title>
+    <title>Bergenval – ons herinneringe</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- PIN Lock Screen -->
-    <div class="lock-screen" id="lock-screen">
-        <div class="lock-logo">V & S</div>
-        <p class="lock-subtitle">Enter PIN to continue</p>
-        <div class="pin-inputs">
-            <input type="tel" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off">
-            <input type="tel" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off">
-            <input type="tel" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off">
-            <input type="tel" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off">
-        </div>
-        <p class="pin-error" id="pin-error"></p>
-        <p class="pin-hint">Hint: Our special date</p>
-    </div>
-    <!-- Navigation -->
     <nav class="nav">
         <div class="nav-container">
-            <a href="index.html" class="nav-logo">V & S</a>
-            <button class="nav-toggle" aria-label="Toggle navigation">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
+            <a href="index.html" class="nav-logo">Bergenval</a>
             <ul class="nav-menu">
-                <li><a href="index.html" class="active">Home</a></li>
-                <li><a href="our-story.html">Our Story</a></li>
-                <li><a href="schedule.html">Schedule</a></li>
-                <li><a href="venue.html">Venue</a></li>
-                <li><a href="faq.html">FAQ</a></li>
-                <li><a href="photos.html">Photos</a></li>
-                <li><a href="rsvp.html" class="nav-rsvp">RSVP</a></li>
+                <li><a href="herinneringe.html">Vrae</a></li>
+                <li><a href="fotos.html">Foto’s</a></li>
+                <li><a href="album.html">Album</a></li>
             </ul>
         </div>
     </nav>
 
-    <!-- Hero Section -->
     <header class="hero">
-        <p class="invitation-text">We're getting married</p>
-        <h1 class="names">
-            <span class="name">Vian</span>
-            <span class="and">&</span>
-            <span class="name">Stefan</span>
-        </h1>
-
-        <!-- Event Details -->
-        <div class="details">
-            <div class="date-time">
-                <span class="date">June 26, 2026</span>
-                <span class="separator"></span>
-                <span class="time">3:00 PM</span>
-            </div>
-            <address class="venue-address">
-                <span class="venue-name">Almost Orange</span>
-                <span>Altyd Mooi Farm, R513</span>
-                <span>Hartbeespoort, 0216</span>
-            </address>
-        </div>
-
-        <a href="rsvp.html" class="hero-cta">RSVP Now</a>
+        <h1>Bergenval</h1>
+        <p class="hero-lead">Ons familie se herinneringe en foto’s van die plaas.</p>
     </header>
 
-    <!-- Countdown Section -->
-    <section class="countdown-section">
-        <div class="container">
-            <h2 class="section-subtitle">Counting Down To Our Day</h2>
-            <div class="countdown" id="countdown-timer">
-                <div class="countdown-item">
-                    <span class="countdown-value" id="days">000</span>
-                    <span class="countdown-label">Days</span>
-                </div>
-                <div class="countdown-item">
-                    <span class="countdown-value" id="hours">00</span>
-                    <span class="countdown-label">Hours</span>
-                </div>
-                <div class="countdown-item">
-                    <span class="countdown-value" id="minutes">00</span>
-                    <span class="countdown-label">Minutes</span>
-                </div>
-                <div class="countdown-item">
-                    <span class="countdown-value" id="seconds">00</span>
-                    <span class="countdown-label">Seconds</span>
-                </div>
-            </div>
+    <div class="container wide">
+        <div class="steps home-links">
+            <a href="herinneringe.html" class="step">
+                <h3>Vrae</h3>
+                <p>19 vrae oor die plaas. Beantwoord soveel of so min as wat jy wil, en kom later terug om nog by te voeg.</p>
+            </a>
+            <a href="fotos.html" class="step">
+                <h3>Laai foto’s op</h3>
+                <p>Ou foto’s, nuwe foto’s en video’s. Neem gerus ’n foto van ’n ou afdruk uit die album.</p>
+            </a>
+            <a href="album.html" class="step">
+                <h3>Album</h3>
+                <p>Kyk na al die foto’s wat die familie gedeel het.</p>
+            </a>
         </div>
-    </section>
-
-    <!-- Photo Collage Section -->
-    <section class="gallery-section">
-        <div class="container">
-            <h2 class="section-title">Our Moments</h2>
-            <p class="section-subtitle">A glimpse into our journey together</p>
-            <div class="photo-collage">
-                <div class="collage-item">
-                    <img src="images/photo-1.jpg" alt="Vian and Stefan" onerror="this.parentElement.classList.add('placeholder')">
-                    <div class="collage-placeholder">Photo 1</div>
-                </div>
-                <div class="collage-item">
-                    <img src="images/photo-2.jpg" alt="Vian and Stefan" onerror="this.parentElement.classList.add('placeholder')">
-                    <div class="collage-placeholder">Photo 2</div>
-                </div>
-                <div class="collage-item">
-                    <img src="images/photo-3.jpg" alt="Vian and Stefan" onerror="this.parentElement.classList.add('placeholder')">
-                    <div class="collage-placeholder">Photo 3</div>
-                </div>
-                <div class="collage-item">
-                    <img src="images/photo-4.jpg" alt="Vian and Stefan" onerror="this.parentElement.classList.add('placeholder')">
-                    <div class="collage-placeholder">Photo 4</div>
-                </div>
-                <div class="collage-item">
-                    <img src="images/photo-5.jpg" alt="Vian and Stefan" onerror="this.parentElement.classList.add('placeholder')">
-                    <div class="collage-placeholder">Photo 5</div>
-                </div>
-                <div class="collage-item">
-                    <img src="images/photo-6.jpg" alt="Vian and Stefan" onerror="this.parentElement.classList.add('placeholder')">
-                    <div class="collage-placeholder">Photo 6</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Quick Links Section -->
-    <section class="quick-links-section">
-        <div class="container">
-            <div class="quick-links">
-                <a href="our-story.html" class="quick-link">
-                    <span class="quick-link-icon">&#9829;</span>
-                    <span class="quick-link-title">Our Story</span>
-                    <span class="quick-link-text">How we met and fell in love</span>
-                </a>
-                <a href="schedule.html" class="quick-link">
-                    <span class="quick-link-icon">&#9201;</span>
-                    <span class="quick-link-title">Schedule</span>
-                    <span class="quick-link-text">Wedding day timeline</span>
-                </a>
-                <a href="venue.html" class="quick-link">
-                    <span class="quick-link-icon">&#9962;</span>
-                    <span class="quick-link-title">Venue</span>
-                    <span class="quick-link-text">Location and directions</span>
-                </a>
-                <a href="faq.html" class="quick-link">
-                    <span class="quick-link-icon">?</span>
-                    <span class="quick-link-title">FAQ</span>
-                    <span class="quick-link-text">Common questions answered</span>
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <p class="couple-names">Vian & Stefan</p>
-        <p class="wedding-date">26 June 2026</p>
-    </footer>
-
-    <!-- Lightbox -->
-    <div class="lightbox" id="lightbox">
-        <span class="lightbox-close">&times;</span>
-        <img src="" alt="Photo enlarged">
     </div>
+
+    <footer class="footer">
+        <p class="footer-name">Bergenval</p>
+    </footer>
 
     <script src="app.js"></script>
 </body>

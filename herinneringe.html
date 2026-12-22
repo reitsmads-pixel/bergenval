@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Die vrae – Bergenval</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Bergenval</a>
+            <ul class="nav-menu">
+                <li><a href="herinneringe.html" class="active">Vrae</a></li>
+                <li><a href="fotos.html">Foto’s</a></li>
+                <li><a href="album.html">Album</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="page-header">
+        <h1>Jou herinneringe</h1>
+        <p>Beantwoord net die vrae waaroor jy iets wil sê. Jou antwoorde word outomaties op hierdie toestel gestoor terwyl jy tik, so jy kan enige tyd ophou en later verder gaan.</p>
+    </header>
+
+    <div class="container">
+        <div id="memories-success" class="card success-panel" style="display: none;">
+            <svg class="checkmark" viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+            </svg>
+            <h2>Baie dankie!</h2>
+            <p>Jou herinneringe is ontvang. Onthou jy later nog iets? Kom terug, voeg dit by en stuur weer.</p>
+            <div class="success-actions">
+                <a href="fotos.html" class="btn">Laai foto’s op</a>
+                <button type="button" class="btn secondary" id="edit-more-btn">Voeg nog by of verander iets</button>
+                <button type="button" class="link-btn" id="new-person-btn">Iemand anders wil ook op hierdie toestel antwoord</button>
+            </div>
+        </div>
+    </div>
+
+    <form id="memories-form" novalidate>
+        <div class="container">
+            <section class="card">
+                <h2>Wie is jy?</h2>
+                <div class="field">
+                    <label for="naam">Jou naam *</label>
+                    <input type="text" id="naam" name="naam" autocomplete="name" placeholder="Naam en van">
+                </div>
+                <div class="field">
+                    <label for="verband">Hoe pas jy in die familie in?</label>
+                    <p class="hint">Byvoorbeeld: kleinkind, skoonseun, vriend van die familie.</p>
+                    <input type="text" id="verband" name="verband">
+                </div>
+            </section>
+
+            <div id="questions"></div>
+
+            <p class="notice">Het jy foto’s wat by jou stories pas? Stuur eers jou antwoorde, en laai dan die foto’s op die <a href="fotos.html">foto-bladsy</a> op.</p>
+            <p class="error-message" id="form-error" role="alert"></p>
+        </div>
+
+        <div class="save-bar">
+            <div class="save-bar-inner">
+                <div>
+                    <div class="save-progress" id="save-progress"></div>
+                    <div class="save-status" id="save-status" aria-live="polite"></div>
+                </div>
+                <button type="submit" class="btn" id="submit-btn">Stuur my antwoorde</button>
+            </div>
+        </div>
+    </form>
+
+    <footer class="footer">
+        <p class="footer-name">Bergenval</p>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
