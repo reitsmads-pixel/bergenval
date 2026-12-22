@@ -11,10 +11,10 @@
     --moss: #6d8466;
     --ochre: #b9722f;
     --ochre-dark: #9c5d22;
-    --paper: #f7f3ea;
-    --paper-deep: #eee7d8;
-    --card: #fffdf8;
-    --line: #ddd4c2;
+    --paper: #ffffff;
+    --paper-deep: #f1f4f1;
+    --card: #ffffff;
+    --line: #dde2de;
     --error: #b3402e;
     --serif: 'Cormorant Garamond', Georgia, serif;
     --sans: 'Source Sans 3', -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -52,7 +52,7 @@ a { color: var(--forest); }
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(247, 243, 234, 0.94);
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
 }
@@ -95,10 +95,7 @@ a { color: var(--forest); }
 
 .hero {
     text-align: center;
-    padding: 70px 20px 60px;
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(109, 132, 102, 0.22), transparent 65%),
-        var(--paper);
+    padding: 60px 20px 40px;
 }
 
 .eyebrow {
@@ -356,7 +353,7 @@ a.step:hover { border-color: var(--moss); transform: translateY(-2px); }
     bottom: 0;
     z-index: 50;
     margin-top: 28px;
-    background: rgba(255, 253, 248, 0.97);
+    background: rgba(255, 255, 255, 0.97);
     border-top: 1px solid var(--line);
     box-shadow: 0 -6px 18px rgba(38, 48, 42, 0.08);
 }
