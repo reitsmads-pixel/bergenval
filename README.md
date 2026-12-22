@@ -1,19 +1,18 @@
 # Bergenval – herinneringe vir die boek
 
-A small family site where everyone can answer questions about Bergenval and
-upload photos, so the stories can be turned into a book.
+An internal family site where everyone can answer questions about Bergenval and
+upload photos.
 
 | Page | What it is |
 | --- | --- |
 | `index.html` | Welcome page |
 | `herinneringe.html` | The 19 questions (autosaves on the device, can be re-sent) |
 | `fotos.html` | Photo/video upload with a caption |
-| `album.html` | The album: every uploaded photo, open to everyone with the family PIN |
+| `album.html` | The album: every uploaded photo, open to everyone with the link |
 | `skrywer.html` | For the writer, behind a login: every answer (per person or per question), text download, all photos. Not linked from the menu. |
 
 ## Settings
 
-- **PIN** – `SITE_PIN` at the top of `app.js`.
 - **Questions** – `AFDELINGS` in `app.js`. Wording can be edited; never change or reuse an `id`.
 - **Photos** – stored in Cloudinary (`CLOUDINARY_*` in `app.js`).
 - **Answers and photo captions** – stored in Firestore. The Firebase settings are
@@ -50,5 +49,6 @@ and tells you the rules still need it.
 The rule names one UID on purpose: with Email/Password enabled anyone can create
 an account, so "any signed-in user" would not keep the answers private.
 
-The PIN screen only keeps casual visitors out of the family pages; the photos in
-the album are not secret from someone who has the link and PIN.
+The family pages have no password: anyone with the link can answer the
+questions, upload photos and see the album. Search engines are told not to
+index the site.

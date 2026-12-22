@@ -1,5 +1,5 @@
 /* ================================
-   Bergenval – Herinneringe vir die boek
+   Bergenval – familie-herinneringe
    ================================ */
 
 :root {
@@ -45,71 +45,6 @@ a { color: var(--forest); }
 }
 
 .container.wide { max-width: 1100px; }
-
-/* ---------- PIN lock ---------- */
-
-.lock-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: var(--paper);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 20px;
-}
-
-.lock-screen.unlocked { display: none; }
-
-.lock-logo {
-    font-family: var(--serif);
-    font-size: 3rem;
-    font-weight: 600;
-    color: var(--forest);
-}
-
-.lock-subtitle {
-    font-size: 0.85rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin: 6px 0 34px;
-}
-
-.pin-inputs { display: flex; gap: 12px; margin-bottom: 22px; }
-
-.pin-inputs input {
-    width: 55px;
-    height: 65px;
-    text-align: center;
-    font-family: var(--serif);
-    font-size: 1.8rem;
-    border: 2px solid var(--line);
-    border-radius: 12px;
-    background: var(--card);
-    color: var(--ink);
-    outline: none;
-    -webkit-text-security: disc;
-}
-
-.pin-inputs input:focus {
-    border-color: var(--moss);
-    box-shadow: 0 0 0 4px rgba(109, 132, 102, 0.2);
-}
-
-.pin-inputs input.error { border-color: var(--error); animation: shake 0.4s ease; }
-
-.pin-error { color: var(--error); font-size: 0.9rem; min-height: 1.4em; }
-
-.pin-hint { color: var(--ink-muted); font-size: 0.85rem; margin-top: 8px; }
-
-@keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-6px); }
-    75% { transform: translateX(6px); }
-}
 
 /* ---------- Navigation ---------- */
 
@@ -286,6 +221,12 @@ a { color: var(--forest); }
 }
 
 .step p { color: var(--ink-soft); font-size: 0.98rem; }
+
+a.step { display: block; text-decoration: none; transition: border-color 0.2s ease, transform 0.2s ease; }
+
+a.step:hover { border-color: var(--moss); transform: translateY(-2px); }
+
+.home-links { margin-top: 0; }
 
 .theme-list {
     list-style: none;
@@ -797,7 +738,7 @@ a { color: var(--forest); }
 }
 
 @media print {
-    .nav, .lock-screen, .toolbar, .footer, .stats { display: none !important; }
+    .nav, .toolbar, .footer, .stats { display: none !important; }
     body { background: #fff; }
     .card { border: none; padding: 0; break-inside: avoid-page; }
 }

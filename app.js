@@ -1,14 +1,11 @@
 /**
- * Bergenval – herinneringe vir die boek
+ * Bergenval – family memories site
  * Questions form, photo uploads, shared gallery and the writer's overview.
  */
 
 // ================================
 // Settings
 // ================================
-
-// PIN the family types to get in. Change it here (4 digits).
-const SITE_PIN = '2606';
 
 // Cloudinary (photo uploads). These two values are public by design
 // (they appear in the upload request), so they are safe to keep in code.
@@ -84,7 +81,6 @@ const TOTAL_QUESTIONS = AFDELINGS.reduce((n, a) => n + a.vrae.length, 0);
 // ================================
 
 function init() {
-    initPinLock();
     initLightbox();
 
     if (document.getElementById('memories-form')) initMemoriesForm();
@@ -163,69 +159,6 @@ function getDb() {
         firestoreDb = null;
     }
     return firestoreDb;
-}
-
-// ================================
-// PIN lock screen
-// ================================
-
-function initPinLock() {
-    const lockScreen = document.getElementById('lock-screen');
-    if (!lockScreen) return;
-
-    let unlocked = false;
-    try { unlocked = sessionStorage.getItem('site_unlocked') === 'true'; } catch (e) { /* ignore */ }
-    if (unlocked) {
-        lockScreen.classList.add('unlocked');
-        return;
-    }
-
-    const pinInputs = lockScreen.querySelectorAll('.pin-inputs input');
-    const pinError = document.getElementById('pin-error');
-    pinInputs[0].focus();
-
-    function check(entered) {
-        if (entered === SITE_PIN) {
-            try { sessionStorage.setItem('site_unlocked', 'true'); } catch (e) { /* ignore */ }
-            lockScreen.classList.add('unlocked');
-            return;
-        }
-        pinError.textContent = 'Verkeerde PIN. Probeer weer.';
-        pinInputs.forEach(input => {
-            input.classList.add('error');
-            input.value = '';
-        });
-        pinInputs[0].focus();
-        setTimeout(() => pinInputs.forEach(input => input.classList.remove('error')), 500);
-    }
-
-    pinInputs.forEach((input, index) => {
-        input.addEventListener('input', (e) => {
-            const val = e.target.value.replace(/[^0-9]/g, '');
-            e.target.value = val;
-            if (val && index < pinInputs.length - 1) pinInputs[index + 1].focus();
-            if (index === pinInputs.length - 1 && val) {
-                const entered = Array.from(pinInputs).map(i => i.value).join('');
-                if (entered.length === pinInputs.length) check(entered);
-            }
-        });
-
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Backspace' && !e.target.value && index > 0) {
-                pinInputs[index - 1].focus();
-                pinInputs[index - 1].value = '';
-            }
-        });
-
-        input.addEventListener('paste', (e) => {
-            e.preventDefault();
-            const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '');
-            if (pasted.length >= pinInputs.length) {
-                pinInputs.forEach((inp, i) => { inp.value = pasted[i] || ''; });
-                check(pasted.substring(0, pinInputs.length));
-            }
-        });
-    });
 }
 
 // ================================

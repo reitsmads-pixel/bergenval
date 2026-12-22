@@ -11,20 +11,6 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <!-- PIN lock screen -->
-    <div class="lock-screen" id="lock-screen">
-        <div class="lock-logo">Bergenval</div>
-        <p class="lock-subtitle">Tik die PIN in</p>
-        <div class="pin-inputs">
-            <input type="tel" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="PIN syfer 1">
-            <input type="tel" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="PIN syfer 2">
-            <input type="tel" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="PIN syfer 3">
-            <input type="tel" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="PIN syfer 4">
-        </div>
-        <p class="pin-error" id="pin-error"></p>
-        <p class="pin-hint">Net vir die familie – die PIN is saam met die skakel gestuur.</p>
-    </div>
-
     <nav class="nav">
         <div class="nav-container">
             <a href="index.html" class="nav-logo">Bergenval</a>
@@ -37,65 +23,29 @@
     </nav>
 
     <header class="hero">
-        <p class="eyebrow">Die plaas &middot; die mense &middot; die stories</p>
         <h1>Bergenval</h1>
-        <p class="hero-lead">Help om die stories van Bergenval in ’n boek vas te vang, voordat ons dit vergeet.</p>
-        <div class="hero-actions">
-            <a href="herinneringe.html" class="btn">Deel jou herinneringe</a>
-            <a href="fotos.html" class="btn secondary">Laai foto’s op</a>
-            <a href="album.html" class="btn secondary">Kyk na die album</a>
-        </div>
+        <p class="hero-lead">Ons familie se herinneringe en foto’s van die plaas.</p>
     </header>
 
-    <section class="section alt">
-        <div class="container wide">
-            <h2 class="section-title">Hoe dit werk</h2>
-            <div class="steps">
-                <div class="step">
-                    <div class="step-number">1</div>
-                    <h3>Beantwoord die vrae</h3>
-                    <p>Daar is 19 vrae oor die plaas. Beantwoord soveel of so min as wat jy wil – elke storie help.</p>
-                </div>
-                <div class="step">
-                    <div class="step-number">2</div>
-                    <h3>Deel jou foto’s</h3>
-                    <p>Ou foto’s, nuwe foto’s, video’s. Neem gerus ’n foto van ’n ou afdruk uit die album.</p>
-                </div>
-                <div class="step">
-                    <div class="step-number">3</div>
-                    <h3>Dit word ’n boek</h3>
-                    <p>Almal se herinneringe en foto’s word saamgevat in ’n boek oor Bergenval.</p>
-                </div>
-            </div>
+    <div class="container wide">
+        <div class="steps home-links">
+            <a href="herinneringe.html" class="step">
+                <h3>Vrae</h3>
+                <p>19 vrae oor die plaas. Beantwoord soveel of so min as wat jy wil, en kom later terug om nog by te voeg.</p>
+            </a>
+            <a href="fotos.html" class="step">
+                <h3>Laai foto’s op</h3>
+                <p>Ou foto’s, nuwe foto’s en video’s. Neem gerus ’n foto van ’n ou afdruk uit die album.</p>
+            </a>
+            <a href="album.html" class="step">
+                <h3>Album</h3>
+                <p>Kyk na al die foto’s wat die familie gedeel het.</p>
+            </a>
         </div>
-    </section>
-
-    <section class="section">
-        <div class="container">
-            <h2 class="section-title">Waaroor ons vra</h2>
-            <ul class="theme-list">
-                <li>Jou eerste herinneringe</li>
-                <li>Die huis en die werf</li>
-                <li>Oupa Cor en Ouma</li>
-                <li>Avonture</li>
-                <li>Tradisies en groot oomblikke</li>
-                <li>Vir die toekoms</li>
-            </ul>
-
-            <ul class="tips">
-                <li><strong>Skryf soos jy praat.</strong> Dit hoef nie netjies of perfek te wees nie.</li>
-                <li><strong>Klein besonderhede maak die storie.</strong> Name, reuke, wat iemand gesê het, hoe oud jy was.</li>
-                <li><strong>Praat eerder as tik?</strong> Druk die mikrofoon op jou foon se sleutelbord en vertel net.</li>
-                <li><strong>Jy hoef nie alles op een slag te doen nie.</strong> Jou antwoorde bly op jou foon of rekenaar gestoor, en jy kan later terugkom en nog byvoeg.</li>
-            </ul>
-
-            <p class="center mt"><a href="herinneringe.html" class="btn">Begin met die vrae</a></p>
-        </div>
-    </section>
+    </div>
 
     <footer class="footer">
         <p class="footer-name">Bergenval</p>
-        <p class="footer-note">Ons stories, vir die boek</p>
     </footer>
 
     <script src="app.js"></script>
